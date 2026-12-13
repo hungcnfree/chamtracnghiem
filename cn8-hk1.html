@@ -77,7 +77,86 @@ input.k{width:100%;min-width:0;text-align:center;font-weight:800;font-size:20px;
 .presets .pbtn{width:100%;text-align:left;padding:8px 12px;font-size:14px;font-weight:700;border:2px solid var(--ac);border-radius:12px;background:var(--card);color:var(--tx);cursor:pointer}
 .presets .pbtn.on{background:var(--ac);color:var(--acx);box-shadow:3px 3px 0 var(--hl)}
 h1{font-size:24px}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"></head><body><div class="wrap">
+
+/* ---- Khóa bảo mật Pop-up SHA-256 trước khi nạp trang ---- */
+body.locked-auth > *:not(#authGate){display:none!important}
+#authGate{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at top,#243b55 0%,#141e30 100%);display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+#authGate.unlocked{display:none!important}
+.ag-card{width:100%;max-width:410px;background:#fff;color:#1e293b;border-radius:20px;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center}
+.ag-icon{width:56px;height:56px;margin:0 auto 12px;border-radius:16px;background:#eff6ff;color:#1d4ed8;display:grid;place-items:center;font-size:28px}
+.ag-card h2{margin:0 0 6px;font-size:20px;color:#0f2957}
+.ag-card p{margin:0 0 16px;font-size:14px;color:#64748b;line-height:1.45}
+.ag-inp{width:100%;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:16px;text-align:center;letter-spacing:.08em;box-sizing:border-box}
+.ag-inp:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+.ag-btn{width:100%;margin-top:12px;padding:12px;border:none;border-radius:12px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.ag-btn:hover{background:#1e40af}
+.ag-err{margin-top:10px;min-height:20px;font-size:13.5px;font-weight:700;color:#dc2626}
+#btnRelock{position:fixed;right:12px;bottom:12px;z-index:999;padding:8px 13px;border-radius:999px;border:1.5px solid #cbd5e1;background:#0f2957;color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"></head><body class="locked-auth">
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="agTitle">
+  <div class="ag-card">
+    <div class="ag-icon">🔒</div>
+    <h2 id="agTitle">Khu vực Giáo viên — Bảo mật</h2>
+    <p>Trang quét chấm OMR &amp; Đáp án Công nghệ 8 chỉ dành cho giáo viên. Vui lòng nhập mật khẩu để tải nạp hệ thống.</p>
+    <input id="agInput" class="ag-inp" type="password" placeholder="Nhập mật khẩu truy cập..." autocomplete="off" autofocus>
+    <button id="agSubmit" class="ag-btn" type="button">Mở khóa &amp; Nạp trang</button>
+    <div id="agErr" class="ag-err"></div>
+  </div>
+</div>
+<button id="btnRelock" type="button" title="Khóa trang chấm điểm ngay">🔒 Khóa</button>
+<script>
+(function(){
+  const EXPECTED_HASH = "8c0e0f82ccab5fc3b80df5bfc8d3815b16939a159d100c44fb7c3c3e27d9d19d";
+  const SESS_KEY = "omr_cn8_auth_v1";
+  const gate = document.getElementById("authGate");
+  const inp = document.getElementById("agInput");
+  const err = document.getElementById("agErr");
+  const btn = document.getElementById("agSubmit");
+  const relock = document.getElementById("btnRelock");
+
+  async function sha256Hex(str){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  function unlock(){
+    document.body.classList.remove("locked-auth");
+    gate.classList.add("unlocked");
+    try{ sessionStorage.setItem(SESS_KEY, EXPECTED_HASH); }catch(e){}
+  }
+  function lockNow(){
+    try{ sessionStorage.removeItem(SESS_KEY); }catch(e){}
+    document.body.classList.add("locked-auth");
+    gate.classList.remove("unlocked");
+    inp.value = "";
+    err.textContent = "";
+    setTimeout(()=>inp.focus(), 60);
+  }
+  async function verify(){
+    const val = (inp.value || "").trim();
+    if(!val){ err.textContent = "Vui lòng nhập mật khẩu!"; inp.focus(); return; }
+    try{
+      const h = await sha256Hex(val);
+      if(h === EXPECTED_HASH){ unlock(); }
+      else{ err.textContent = "Mật khẩu không chính xác. Vui lòng thử lại!"; inp.select(); }
+    }catch(e){
+      err.textContent = "Trình duyệt không hỗ trợ SHA-256 (hãy mở bằng HTTPS).";
+    }
+  }
+
+  try{
+    if(sessionStorage.getItem(SESS_KEY) === EXPECTED_HASH) unlock();
+    else document.body.classList.add("locked-auth");
+  }catch(e){
+    document.body.classList.add("locked-auth");
+  }
+
+  btn.addEventListener("click", verify);
+  inp.addEventListener("keydown", e=>{ if(e.key === "Enter") verify(); });
+  relock.addEventListener("click", lockNow);
+})();
+</script>
+<div class="wrap">
 <h1>✏️ Quét chấm OMR — Công nghệ 8 Cuối HK1</h1>
 <div class="presets" id="presets" role="group" aria-label="Chọn nhanh bộ đáp án">
 <button type="button" class="pbtn on" data-p="dc">📘 Đề cương CN8 (20 TN + 6 Đ/S = 10đ)</button>
