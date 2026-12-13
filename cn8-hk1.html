@@ -31,7 +31,7 @@ input[type=text]{font:inherit;letter-spacing:.18em;width:100%;padding:9px;border
 .bad{color:var(--er);font-size:14px;margin:4px 0 0}
 #sheetBox svg{width:100%;height:auto;border:1px solid var(--bd);display:block}
 #sheetBox svg.dup{display:none}
-@media print{#sheetBox svg.full{height:297mm!important}}
+@media print{#sheetBox svg.full{width:210mm!important;height:auto!important}}
 @media print{@page{size:A4;margin:0}body *{visibility:hidden}#sheetBox,#sheetBox *{visibility:visible}#sheetBox{position:absolute;left:0;top:0;width:210mm}#sheetBox svg{border:0;width:210mm;height:148.5mm}#sheetBox svg.dup{display:block}}
 
 body{background-color:var(--bg);background-image:linear-gradient(90deg,transparent 30px,var(--hl) 30px 32px,transparent 32px),repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--ac) 20%,transparent) 27px 28px);background-attachment:local}
@@ -135,9 +135,9 @@ function layoutH(H){
   if(q2.length){let yy;if(n1){o.sep=last+7;o.t.push([14,last+13,`PHẦN II (câu ${n1+1}–${n1+q2.length}): mỗi ý tô kín ô Đ (đúng) hoặc S (sai) bằng bút chì đen`]);yy=last+22}
    else{o.t.push([14,30,`PHẦN II (câu 1–${q2.length}): mỗi ý tô kín ô Đ (đúng) hoặc S (sai) bằng bút chì đen`]);yy=39}
    q2.forEach(q=>{o.y2.push(yy);const row=q.map((_,j)=>{const cl=44+cp*(j%L),ly=yy+((j/L)|0)*b;return[[cl+13,ly],[cl+13+dS,ly]]});o.p2.push(row);const ln=Math.ceil(q.length/L);last=yy+(ln-1)*b;yy+=ln*b})}
-  o.H=H;o.over=Math.max(0,last+2.6-(H-16));if(!o.over)break}
+  o.last=last;o.H=H;o.over=Math.max(0,last+2.6-(H-16));if(!o.over)break}
  return o}
-function layout(){let o=layoutH(148);if(o.over>0)o=layoutH(297);HH=o.H;MK=[[9,9],[201,9],[201,HH-9],[9,HH-9]];return o}
+function layout(){let o=layoutH(148);if(o.over>0){o=layoutH(297);if(!o.over&&o.last)o.H=Math.min(297,Math.max(148,Math.ceil(o.last+21)))}HH=o.H;MK=[[9,9],[201,9],[201,HH-9],[9,HH-9]];return o}
 let LAY=layout();
 function sheetSVG(){const o=LAY;
  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 '+HH+'" font-family="Arial,sans-serif" fill="#000"><rect width="210" height="'+HH+'" fill="#fff"/>';
