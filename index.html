@@ -502,7 +502,7 @@ details.guide-box summary::-webkit-details-marker{display:none}
         <label class="sw"><input type="checkbox" id="cbBatch"><span class="sw-sl"></span></label>
       </div>
 
-      <div class="batch-guide">
+      <div id="batchGuide" class="batch-guide" hidden>
         <b>Hướng dẫn tính năng Chấm hàng loạt:</b>
         <ol class="g-list" style="margin-top:6px">
           <li>Bật công tắc <b>Chấm hàng loạt từ bộ ảnh</b> ở trên để hiện nút chọn nhiều ảnh trên tab <b>Chấm</b>.</li>
@@ -950,7 +950,7 @@ vbtn();
 
 /* Tính năng ẩn: Chấm hàng loạt (bật/tắt trong Cài đặt) */
 let BATCH_ON=false;try{BATCH_ON=localStorage.getItem('omr9b_index')==='1'}catch(e){}
-function syncBatchUI(){if($('#cbBatch'))$('#cbBatch').checked=BATCH_ON;if($('#batchBar'))$('#batchBar').hidden=!BATCH_ON}
+function syncBatchUI(){if($('#cbBatch'))$('#cbBatch').checked=BATCH_ON;if($('#batchBar'))$('#batchBar').hidden=!BATCH_ON;if($('#batchGuide'))$('#batchGuide').hidden=!BATCH_ON}
 if($('#cbBatch'))$('#cbBatch').onchange=e=>{BATCH_ON=e.target.checked;try{localStorage.setItem('omr9b_index',BATCH_ON?'1':'0')}catch(err){}syncBatchUI()};
 syncBatchUI();
 
